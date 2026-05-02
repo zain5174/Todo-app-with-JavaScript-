@@ -1,48 +1,83 @@
 let btn = document.querySelector('.addbtn')
 let input = document.querySelector('.input')
 let todosList = document.querySelector('.list-wrapper')
-let savedtodo = localStorage.getItem('todos')
-let todos = savedtodo ? JSON.parse(savedtodo) : []
-let savetodo = () => {
+
+let todos = JSON.parse(localStorage.getItem('todos')) || []
+
+let saveTodo = () => {
   localStorage.setItem('todos', JSON.stringify(todos))
 }
-let addtodo = () => {
-  let text = input.value
+
+let addTodo = () => {
+  let text = input.value.trim()
+
   if (text === '') {
-    return alert('enter todo')
+    alert('Enter todo')
+    return
   }
+
   let newTodo = {
     id: Date.now(),
-    text: text
+    text: text,
+    completed: false
   }
+
   todos.unshift(newTodo)
-  renderTodos()
   input.value = ''
-  savetodo()
+  saveTodo()
+  renderTodos()
 }
+
 let renderTodos = () => {
   todosList.innerHTML = ""
+
   todos.forEach((todo) => {
-    todosList.innerHTML += `        <div class="todo flex items-center p-2 text-white font-medium rounded-lg bg-gray-400 w-70 justify-between">
-          <h3>${todo.text}</h3>
-          <button class="delbtn bg-red-500 px-2 py-1 rounded-lg" data-id="${todo.id}">Delete</button>
-        </div>`
+    todosList.innerHTML += `
+      <div class="todo flex items-center p-2 text-white font-medium rounded-lg bg-gray-400 w-70 justify-between">
+        <input type="checkbox" class="checkbox" data-id="${todo.id}" ${todo.completed ? "checked" : ""} />
+        <h3 style="text-decoration: ${todo.completed ? 'line-through' : 'none'}">
+          ${todo.text}
+        </h3>
+        <button class="delbtn bg-red-500 px-2 py-1 rounded-lg" data-id="${todo.id}">
+          Delete
+        </button>
+      </div>
+    `
   })
 }
+
+// Delete todo
 todosList.addEventListener('click', (e) => {
   if (e.target.classList.contains('delbtn')) {
-    let id = Number(e.target.dataset.id);
-    
-    todos = todos.filter((todo) => todo.id !== id);
-    savetodo()
-    renderTodos();
-    console.log(todos)
+    let id = Number(e.target.dataset.id)
+
+    todos = todos.filter(todo => todo.id !== id)
+
+    saveTodo()
+    renderTodos()
   }
-});
-btn.addEventListener('click', () => {
-  
-  addtodo()
-  renderTodos()
-  console.log(todos)
 })
+
+// Toggle checkbox
+todosList.addEventListener('change', (e) => {
+  if (e.target.classList.contains('checkbox')) {
+    let id = Number(e.target.dataset.id)
+
+    todos = todos.map(todo => {
+      if (todo.id === id) {
+        return { ...todo, completed: !todo.completed }
+      }
+      return todo
+    })
+
+    saveTodo()
+    renderTodos()
+  }
+})
+
+// Add button
+btn.addEventListener('click', () => {
+  addTodo()
+})
+
 renderTodos()
