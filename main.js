@@ -19,7 +19,8 @@ let addTodo = () => {
   let newTodo = {
     id: Date.now(),
     text: text,
-    completed: false
+    completed: false,
+    date:new Date().toLocaleString()
   }
 
   todos.unshift(newTodo)
@@ -29,24 +30,25 @@ let addTodo = () => {
 }
 
 let renderTodos = () => {
-  todosList.innerHTML = ""
+  todosList.innerHTML = "" 
 
   todos.forEach((todo) => {
     todosList.innerHTML += `
-      <div class="todo flex items-center p-2 text-white font-medium rounded-lg bg-gray-400 w-70 justify-between">
+      <div class="todo flex items-center p-2 text-white font-medium rounded-lg bg-gray-400 w-70 justify-between ${todo.completed ? 'bg-green-500' : ''}">
         <input type="checkbox" class="checkbox" data-id="${todo.id}" ${todo.completed ? "checked" : ""} />
         <h3 style="text-decoration: ${todo.completed ? 'line-through' : 'none'}">
           ${todo.text}
         </h3>
-        <button class="delbtn bg-red-500 px-2 py-1 rounded-lg" data-id="${todo.id}">
-          Delete
+        <h3 class='text-xs'>${todo.date}</h3>
+        <button class="delbtn bg-white px-2 py-1 rounded-lg" data-id="${todo.id}">
+          ❌
         </button>
       </div>
     `
   })
 }
 
-// Delete todo
+// Delete
 todosList.addEventListener('click', (e) => {
   if (e.target.classList.contains('delbtn')) {
     let id = Number(e.target.dataset.id)
@@ -73,6 +75,7 @@ todosList.addEventListener('change', (e) => {
     saveTodo()
     renderTodos()
   }
+  console.log(todos)
 })
 
 // Add button
